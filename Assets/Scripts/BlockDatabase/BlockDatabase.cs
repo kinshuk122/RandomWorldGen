@@ -35,10 +35,7 @@ public class BlockDatabase : ScriptableObject
         return validBlocks[Random.Range(0, validBlocks.Count)];
     }
 
-    /// <summary>
-    /// Finds all blocks that match the target category AND possess at least one compatible socket.
-    /// </summary>
-    public List<Block> GetCompatibleBlocks(char charType, SocketType requiredSocketType)
+    public List<Block> GetCompatibleBlocks(char charType, SocketType requiredSocketType, IEnumerable<Block> activePath)
     {
         if (!charToCategory.TryGetValue(charType, out Block.BlockCategory targetCategory))
         {
@@ -46,10 +43,24 @@ public class BlockDatabase : ScriptableObject
             return new List<Block>();
         }
 
-        // Filters the pool: Must match the category (e.g., Connector) AND have a matching door size
+        HashSet<string> usedPrefabNames = new HashSet<string>(activePath.Select(b => b.name.Replace("(Clone)", "").Trim()));
+
         return allBlocks.Where(block => 
-            block.blockCategory == targetCategory && 
-            block.availableSockets.Any(socket => socket.socketType == requiredSocketType)
-        ).ToList();
+        {
+            bool isCompatible = block.blockCategory == targetCategory && 
+                                block.availableSockets.Any(socket => socket.socketType == requiredSocketType);
+        
+            bool isUniqueCategory = targetCategory == Block.BlockCategory.Intermediate || 
+                                    targetCategory == Block.BlockCategory.Objective || 
+                                    targetCategory == Block.BlockCategory.KeyRoom;
+
+            if (isUniqueCategory && usedPrefabNames.Contains(block.name))
+            {
+                return false;
+            }
+
+            return isCompatible;
+        
+        }).ToList();
     }
 }
