@@ -4,7 +4,7 @@ using System.Linq;
 
 public class Block : MonoBehaviour
 {
-    public enum BlockCategory { Start, Connector, Intermediate, Objective, Exit, KeyRoom }
+    public enum BlockCategory { Start, Connector, Intermediate, Objective, Exit, KeyRoom, SecondaryBranch }
     public BlockCategory blockCategory;
 
     public List<Socket> availableSockets = new List<Socket>();

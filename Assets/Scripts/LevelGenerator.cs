@@ -14,7 +14,7 @@ public class LevelGenerator : MonoBehaviour
 
     private Stack<Block> activePath = new Stack<Block>();
 
-    [SerializeField]private char[] targetLayout = { 'S', 'C', 'O', 'C', 'E' };
+    private char[] targetLayout = { 'S', 'C', 'O', 'C', 'E' };
     private bool isGenerating = false;
     
     private void Awake()
@@ -45,11 +45,12 @@ public class LevelGenerator : MonoBehaviour
         Block startBlock = builder.PlaceAndAlignBlock(startPrefab, null);
         activePath.Push(startBlock);
 
-        // Kick off the asynchronous DFS
         bool success = await GenerateNextBlockAsync(1);
 
         if (success) 
         {
+            await GenerateSecondaryBranchesAsync();
+            
             Debug.Log("Generation Complete!");
             builder.CompleteGeneration(); 
         }
@@ -64,9 +65,7 @@ public class LevelGenerator : MonoBehaviour
     private async Task<bool> GenerateNextBlockAsync(int layoutIndex)
     {
         if (layoutIndex >= targetLayout.Length) return true;
-
-        // Yield execution to the next frame. This is the magic line that prevents freezing 
-        // and allows you to watch the algorithm build and rollback in real-time.
+        
         await Task.Yield(); 
 
         Block currentBlock = activePath.Peek();
@@ -100,14 +99,40 @@ public class LevelGenerator : MonoBehaviour
                 currentSocket.isConnected = false;
                 Destroy(spawnedBlock.gameObject);
                 
-                // Optional: Add a small delay here if you want to visually see the rollbacks happen slower
-                // await Task.Delay(100); 
+                //Delay to see visual rollback in action.
+                await Task.Delay(500); 
             }
         }
 
         return false; 
     }
 
+    private async Task GenerateSecondaryBranchesAsync()
+    {
+        Block[] criticalPathRooms = builder.levelRoot.GetComponentsInChildren<Block>();
+
+        foreach (Block room in criticalPathRooms)
+        {
+            List<Socket> openSockets = room.GetOpenSockets();
+            ShuffleList(openSockets); 
+
+            foreach (Socket socket in openSockets)
+            {
+                Block optionalPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.SecondaryBranch); 
+                if (optionalPrefab == null) continue;
+
+                Block spawnedBlock = builder.PlaceAndAlignBlock(optionalPrefab, socket);
+                await Task.Yield();
+
+                if (overlapChecker.CheckOverlap(spawnedBlock))
+                {
+                    socket.isConnected = false;
+                    Destroy(spawnedBlock.gameObject);
+                }
+            }
+        }
+    }
+    
     private void ShuffleList<T>(List<T> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
