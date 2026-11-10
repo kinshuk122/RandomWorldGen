@@ -231,7 +231,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e43eecff5b57be240b2036ace997f5fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Socket
-  socketType: {fileID: 0}
+  socketType: {fileID: 11400000, guid: 769503914d28f6240b28df56b928cc42, type: 2}
   isConnected: 0
 --- !u!1 &3304267675719884007
 GameObject:
@@ -258,13 +258,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3304267675719884007}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: 0, y: -0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -35, y: 0, z: 4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2340401521812891252}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &2383627816142723583
 MonoBehaviour:
   m_ObjectHideFlags: 0

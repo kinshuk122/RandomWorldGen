@@ -301,7 +301,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e43eecff5b57be240b2036ace997f5fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Socket
-  socketType: {fileID: 0}
+  socketType: {fileID: 11400000, guid: 769503914d28f6240b28df56b928cc42, type: 2}
   isConnected: 0
 --- !u!1 &5719854212330127738
 GameObject:

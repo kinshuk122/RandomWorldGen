@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SocketType
   typeName: DoorMedium
   dimensions: {x: 5, y: 3}
-  sealedDoorPrefab: {fileID: 0}
+  sealedDoorPrefab: {fileID: 7571550511403090209, guid: 1617f6acc8b09a64280b9cb1a429c23f, type: 3}
