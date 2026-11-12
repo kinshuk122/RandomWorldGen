@@ -7,14 +7,14 @@ public class LevelGenerator : MonoBehaviour
 {
     [Header("Dependencies")]
     [SerializeField] private LevelBuilder builder;
-    
+    [SerializeField] private GrammarEngine grammarEngine;
+    private string targetLayout = "";
     [SerializeField] private BlockDatabase blockDatabase; 
 
     private IOverlapChecker overlapChecker;
 
     private Stack<Block> activePath = new Stack<Block>();
 
-    private char[] targetLayout = { 'S', 'C', 'O', 'C', 'E' };
     private bool isGenerating = false;
     
     private void Awake()
@@ -40,7 +40,7 @@ public class LevelGenerator : MonoBehaviour
     public async Task StartGenerationAsync()
     {
         isGenerating = true;
-
+        targetLayout = grammarEngine.GenerateLayoutString();
         Block startPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.Start);
         Block startBlock = builder.PlaceAndAlignBlock(startPrefab, null);
         activePath.Push(startBlock);

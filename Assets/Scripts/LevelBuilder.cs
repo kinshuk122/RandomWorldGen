@@ -60,10 +60,17 @@ public class LevelBuilder : MonoBehaviour
                 socket.SealDoorway();
             }
 
-            Transform bounds = block.transform.Find("PCG_Bounds");
-            if (bounds != null)
+            int roomLayer = LayerMask.NameToLayer("Room");
+
+            Transform[] allChildren = block.GetComponentsInChildren<Transform>();
+
+            foreach (Transform child in allChildren)
             {
-                Destroy(bounds.gameObject);
+
+                if (child.gameObject.layer == roomLayer)
+                {
+                    Destroy(child.gameObject);
+                }
             }
         }
 

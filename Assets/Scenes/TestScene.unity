@@ -179,6 +179,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelGenerator
   builder: {fileID: 178635898}
+  grammarEngine: {fileID: 0}
   blockDatabase: {fileID: 11400000, guid: db5da2ceb4fb64b4c866677128e8047a, type: 2}
 --- !u!114 &178635901
 MonoBehaviour:
