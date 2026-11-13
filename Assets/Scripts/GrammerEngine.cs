@@ -1,45 +1,69 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class GrammarEngine : MonoBehaviour
 {
-    [Header("Layout Configuration")]
-    [Tooltip("Total number of Connector ('C') blocks to spawn along the main path.")]
-    [Min(0)]
-    [SerializeField] private int totalConnectors = 2;
+    public enum PacingArchetype
+    {
+        Random,
+        Balanced,   // C O C (Objective in the middle)
+        Gauntlet,   // C C O C (Objective at the end, long gauntlet)
+        EscapeRun   // C O C C (Objective at the Start, long escape)
+    }
 
-    [Tooltip("True to keep Randomise connection points to releation with Objective block, false to always place Objective in the middle of the path.")]
-    [SerializeField] private bool randomizeObjectivePosition = false;
+    [Header("Length Settings")]
+    [SerializeField] private Vector2Int connectorRange = new Vector2Int(2, 4);
+
+    [Header("Pacing Setting")]
+    [SerializeField] private PacingArchetype selectedArchetype = PacingArchetype.Random;
+    
+    [Header("Debug")]
+    [SerializeField] private TextMeshProUGUI debugText;
 
     public string GenerateLayoutString()
     {
-        List<char> body = new List<char>();
+        // 1. Roll total connectors within the min/max range (inclusive)
+        int totalConnectors = Random.Range(connectorRange.x, connectorRange.y + 1);
+        totalConnectors = Mathf.Max(2, totalConnectors); // Ensure at least 2 so 'O' stays buffered
 
+        // 2. Pick the archetype
+        PacingArchetype activeArchetype = selectedArchetype;
+        if (activeArchetype == PacingArchetype.Random)
+        {
+            // Roll between Balanced (1), Gauntlet (2), and EscapeRun (3)
+            activeArchetype = (PacingArchetype)Random.Range(1, 4);
+        }
+
+        // 3. Fill connectors
+        List<char> body = new List<char>();
         for (int i = 0; i < totalConnectors; i++)
         {
             body.Add('C');
         }
 
-        if (body.Count == 0)
+        // 4. Insert Objective ('O') based on the archetype rule
+        int objectiveIndex = totalConnectors / 2; // Default Balanced
+
+        switch (activeArchetype)
         {
-            body.Add('O');
+            case PacingArchetype.Balanced:
+                objectiveIndex = totalConnectors / 2;
+                break;
+            case PacingArchetype.Gauntlet:
+                // Keep 1 connector after O, put all others before O
+                objectiveIndex = totalConnectors - 1;
+                break;
+            case PacingArchetype.EscapeRun:
+                // Keep 1 connector before O, put all others after O
+                objectiveIndex = 1;
+                break;
         }
-        else if (randomizeObjectivePosition)
-        {
-            int randomIndex = Random.Range(0, body.Count + 1);
-            body.Insert(randomIndex, 'O');
-        }
-        else
-        {
-            int middleIndex = body.Count / 2;
-            body.Insert(middleIndex, 'O');
-        }
+
+        body.Insert(objectiveIndex, 'O');
 
         string layout = "S" + new string(body.ToArray()) + "E";
-
-        Debug.Log($"[GrammarEngine] Generated Layout String ({totalConnectors} connectors): {layout}");
+        debugText.text = $"Archetype: {activeArchetype}\nConnectors: {totalConnectors}\nString: {layout}";
         return layout;
     }
-
-    private string ansiColorText(string text, string hexColor) => text;
 }

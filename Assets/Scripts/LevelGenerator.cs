@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,8 +10,16 @@ public class LevelGenerator : MonoBehaviour
     [Header("Dependencies")]
     [SerializeField] private LevelBuilder builder;
     [SerializeField] private GrammarEngine grammarEngine;
-    private string targetLayout = "";
     [SerializeField] private BlockDatabase blockDatabase; 
+    
+    [Header("Branch Settings")]
+    [Range(0f, 1f)]
+    [SerializeField] private float branchSpawnChance = 0.65f;
+    
+    [Header("Debug")]
+    [SerializeField] private TextMeshProUGUI statsText;
+    
+    private string targetLayout = "";
 
     private IOverlapChecker overlapChecker;
 
@@ -50,7 +60,7 @@ public class LevelGenerator : MonoBehaviour
         if (success) 
         {
             await GenerateSecondaryBranchesAsync();
-            
+            DebugUI();
             Debug.Log("Generation Complete!");
             builder.CompleteGeneration(); 
         }
@@ -79,8 +89,6 @@ public class LevelGenerator : MonoBehaviour
             List<Block> potentialBlocks = blockDatabase.GetCompatibleBlocks(nextBlockType, currentSocket.socketType, activePath);
             ShuffleList(potentialBlocks);
             
-            
-
             foreach (Block potentialPrefab in potentialBlocks)
             {
                 Block spawnedBlock = builder.PlaceAndAlignBlock(potentialPrefab, currentSocket);
@@ -120,6 +128,8 @@ public class LevelGenerator : MonoBehaviour
 
             foreach (Socket socket in openSockets)
             {
+                if (Random.value > branchSpawnChance) continue;
+                
                 Block deadEndPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.SecondaryBranch);
                 if (deadEndPrefab == null) continue;
 
@@ -144,5 +154,24 @@ public class LevelGenerator : MonoBehaviour
             list[i] = list[rnd];
             list[rnd] = temp;
         }
+    }
+    
+    private void DebugUI()
+    {
+        if (statsText == null) return;
+
+        Block[] spawnedBlocks = builder.levelRoot.GetComponentsInChildren<Block>();
+
+        var categoryCounts = spawnedBlocks
+            .GroupBy(b => b.blockCategory)
+            .Select(g => $"- {g.Key}: {g.Count()}");
+
+        var prefabCounts = spawnedBlocks.
+            GroupBy(b => b.name.Replace("(Clone)", "").Trim())
+            .Select(g => $"- {g.Key}: {g.Count()}");
+
+        statsText.text = $"Total Blocks: {spawnedBlocks.Length}\n\n" +
+                         $"By Category:\n{string.Join("\n", categoryCounts)}\n\n" +
+                         $"By Prefab:\n{string.Join("\n", prefabCounts)}";
     }
 }
