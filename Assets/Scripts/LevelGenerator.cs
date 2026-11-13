@@ -78,6 +78,8 @@ public class LevelGenerator : MonoBehaviour
         {
             List<Block> potentialBlocks = blockDatabase.GetCompatibleBlocks(nextBlockType, currentSocket.socketType, activePath);
             ShuffleList(potentialBlocks);
+            
+            
 
             foreach (Block potentialPrefab in potentialBlocks)
             {
@@ -114,14 +116,14 @@ public class LevelGenerator : MonoBehaviour
         foreach (Block room in criticalPathRooms)
         {
             List<Socket> openSockets = room.GetOpenSockets();
-            ShuffleList(openSockets); 
+            ShuffleList(openSockets);
 
             foreach (Socket socket in openSockets)
             {
-                Block optionalPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.SecondaryBranch); 
-                if (optionalPrefab == null) continue;
+                Block deadEndPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.SecondaryBranch);
+                if (deadEndPrefab == null) continue;
 
-                Block spawnedBlock = builder.PlaceAndAlignBlock(optionalPrefab, socket);
+                Block spawnedBlock = builder.PlaceAndAlignBlock(deadEndPrefab, socket);
                 await Task.Yield();
 
                 if (overlapChecker.CheckOverlap(spawnedBlock))

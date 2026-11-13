@@ -8,12 +8,10 @@ public class BlockDatabase : ScriptableObject
     [Tooltip("Drag all your room prefabs (Entry, Corridor, Objective, Exit) here")]
     public List<Block> allBlocks = new List<Block>();
 
-    // Maps your string representations to the actual enum
     private readonly Dictionary<char, Block.BlockCategory> charToCategory = new Dictionary<char, Block.BlockCategory>
     {
         { 'S', Block.BlockCategory.Start },
         { 'C', Block.BlockCategory.Connector },
-        { 'I', Block.BlockCategory.Intermediate },
         { 'O', Block.BlockCategory.Objective },
         { 'E', Block.BlockCategory.Exit },
         { 'K', Block.BlockCategory.KeyRoom }
@@ -42,6 +40,7 @@ public class BlockDatabase : ScriptableObject
             Debug.LogError($"[BlockDatabase] Unrecognized layout character: {charType}");
             return new List<Block>();
         }
+        
 
         HashSet<string> usedPrefabNames = new HashSet<string>(activePath.Select(b => b.name.Replace("(Clone)", "").Trim()));
 
@@ -50,8 +49,7 @@ public class BlockDatabase : ScriptableObject
             bool isCompatible = block.blockCategory == targetCategory && 
                                 block.availableSockets.Any(socket => socket.socketType == requiredSocketType);
         
-            bool isUniqueCategory = targetCategory == Block.BlockCategory.Intermediate || 
-                                    targetCategory == Block.BlockCategory.Objective || 
+            bool isUniqueCategory = targetCategory == Block.BlockCategory.Objective || 
                                     targetCategory == Block.BlockCategory.KeyRoom;
 
             if (isUniqueCategory && usedPrefabNames.Contains(block.name))

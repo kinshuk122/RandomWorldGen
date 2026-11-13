@@ -168,7 +168,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95b3334e71d58a44f996ecab49575607, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Block
-  blockCategory: 3
+  blockCategory: 2
   availableSockets:
   - {fileID: 2596543750150848211}
   - {fileID: 1238266223573622496}
