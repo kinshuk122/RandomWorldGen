@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -15,9 +13,6 @@ public class LevelGenerator : MonoBehaviour
     [Header("Branch Settings")]
     [Range(0f, 1f)]
     [SerializeField] private float branchSpawnChance = 0.65f;
-    
-    [Header("Debug")]
-    [SerializeField] private TextMeshProUGUI statsText;
     
     private string targetLayout = "";
 
@@ -54,7 +49,6 @@ public class LevelGenerator : MonoBehaviour
         Block startPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.Start);
         Block startBlock = builder.PlaceAndAlignBlock(startPrefab, null);
         activePath.Push(startBlock);
-        DebugUI();
         
         bool success = await GenerateNextBlockAsync(1);
 
@@ -109,7 +103,6 @@ public class LevelGenerator : MonoBehaviour
                 currentSocket.isConnected = false;
                 Destroy(spawnedBlock.gameObject);
                 
-                DebugUI();
                 //Delay to see visual rollback in action.
                 await Task.Delay(500); 
             }
@@ -144,7 +137,6 @@ public class LevelGenerator : MonoBehaviour
                 }
                 else
                 {
-                    DebugUI(); 
                     await Task.Delay(500);
                 }
             }
@@ -155,24 +147,11 @@ public class LevelGenerator : MonoBehaviour
     {
         for (int i = list.Count - 1; i > 0; i--)
         {
-            int rnd = UnityEngine.Random.Range(0, i + 1);
+            int rnd = Random.Range(0, i + 1);
             T temp = list[i];
             list[i] = list[rnd];
             list[rnd] = temp;
         }
     }
     
-    private void DebugUI()
-    {
-        if (statsText == null) return;
-
-        Block[] spawnedBlocks = builder.levelRoot.GetComponentsInChildren<Block>();
-
-        var categoryCounts = spawnedBlocks
-            .GroupBy(b => b.blockCategory)
-            .Select(g => $"- {g.Key}: {g.Count()}");
-
-        statsText.text = $"Total Blocks: {spawnedBlocks.Length}\n" +
-                         $"By Category:\n{string.Join("\n", categoryCounts)}\n\n";
-    }
 }
