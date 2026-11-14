@@ -54,13 +54,13 @@ public class LevelGenerator : MonoBehaviour
         Block startPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.Start);
         Block startBlock = builder.PlaceAndAlignBlock(startPrefab, null);
         activePath.Push(startBlock);
-
+        DebugUI();
+        
         bool success = await GenerateNextBlockAsync(1);
 
         if (success) 
         {
             await GenerateSecondaryBranchesAsync();
-            DebugUI();
             Debug.Log("Generation Complete!");
             builder.CompleteGeneration(); 
         }
@@ -109,6 +109,7 @@ public class LevelGenerator : MonoBehaviour
                 currentSocket.isConnected = false;
                 Destroy(spawnedBlock.gameObject);
                 
+                DebugUI();
                 //Delay to see visual rollback in action.
                 await Task.Delay(500); 
             }
@@ -141,6 +142,11 @@ public class LevelGenerator : MonoBehaviour
                     socket.isConnected = false;
                     Destroy(spawnedBlock.gameObject);
                 }
+                else
+                {
+                    DebugUI(); 
+                    await Task.Delay(500);
+                }
             }
         }
     }
@@ -166,12 +172,7 @@ public class LevelGenerator : MonoBehaviour
             .GroupBy(b => b.blockCategory)
             .Select(g => $"- {g.Key}: {g.Count()}");
 
-        var prefabCounts = spawnedBlocks.
-            GroupBy(b => b.name.Replace("(Clone)", "").Trim())
-            .Select(g => $"- {g.Key}: {g.Count()}");
-
-        statsText.text = $"Total Blocks: {spawnedBlocks.Length}\n\n" +
-                         $"By Category:\n{string.Join("\n", categoryCounts)}\n\n" +
-                         $"By Prefab:\n{string.Join("\n", prefabCounts)}";
+        statsText.text = $"Total Blocks: {spawnedBlocks.Length}\n" +
+                         $"By Category:\n{string.Join("\n", categoryCounts)}\n\n";
     }
 }
