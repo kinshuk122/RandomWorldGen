@@ -53,4 +53,15 @@ public class MissionProfileSO : ScriptableObject
     }
 
     public List<MissionType> missionTypes = new List<MissionType>();
+    
+    public MissionType GetMissionOrRandom(int index)
+    {
+        if (missionTypes == null || missionTypes.Count == 0)
+            return null;
+
+        if (index >= 0 && index < missionTypes.Count)
+            return missionTypes[index];
+
+        return missionTypes[Random.Range(0, missionTypes.Count)];
+    }
 }

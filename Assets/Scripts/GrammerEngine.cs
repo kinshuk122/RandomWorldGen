@@ -6,7 +6,7 @@ using Random = UnityEngine.Random;
 
 public class GrammarEngine : MonoBehaviour
 {
-    public event Action<string, int, string> OnGrammarGenerated;
+    public event Action<string, int, string, string> OnGrammarGenerated;
 
     [Header("Configuration Asset")]
     [SerializeField] private MissionProfileSO missionProfile;
@@ -41,8 +41,29 @@ public class GrammarEngine : MonoBehaviour
         int connectorCount = layout.Count(c => c == Block.BlockCategory.Connector);
         string readableLayout = string.Join(" -> ", layout.Select(c => c.ToString()[0])); 
 
-        OnGrammarGenerated?.Invoke(selectedMission.missionName, connectorCount, readableLayout);
+        string placementLabel = selectedMission.objectivePlacement.ToString();
+        OnGrammarGenerated?.Invoke(selectedMission.missionName, connectorCount, readableLayout, placementLabel);
 
         return layout;
+    }
+    
+    public List<string> GetMissionOptions()
+    {
+        var options = new List<string> { "Random" };
+        if (missionProfile == null || missionProfile.missionTypes == null)
+            return options;
+
+        for (int i = 0; i < missionProfile.missionTypes.Count; i++)
+        {
+            string missionName = missionProfile.missionTypes[i].missionName;
+            options.Add(string.IsNullOrWhiteSpace(missionName) ? $"Mission {i}" : missionName);
+        }
+
+        return options;
+    }
+    
+    public void SetMissionIndex(int index)
+    {
+        overrideMissionIndex = index;
     }
 }

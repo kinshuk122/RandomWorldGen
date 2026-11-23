@@ -38,10 +38,14 @@ public class GenerationUIPresenter : MonoBehaviour
         }
     }
 
-    private void HandleGrammarGenerated(string missionName, int connectors, string layout)
+    private void HandleGrammarGenerated(string missionName, int connectors, string layout, string objectivePlacement)
     {
         if (grammarDebugText == null) return;
-        grammarDebugText.text = $"Mission: {missionName}\nConnectors: {connectors}\nLayout: {layout}";
+
+        grammarDebugText.text = $"Mission: {missionName}\n" +
+                                $"Connectors: {connectors}\n" +
+                                $"Objective Placement: {objectivePlacement}\n" +
+                                $"Layout: {layout}";
     }
 
     private void HandleBlockChanged(Block _) => RefreshBlockStats();

@@ -25,3 +25,6 @@ MonoBehaviour:
   - missionName: Survival
     connectorRange: {x: 2, y: 10}
     objectivePlacement: 3
+  - missionName: Massive Eg
+    connectorRange: {x: 50, y: 100}
+    objectivePlacement: 3
