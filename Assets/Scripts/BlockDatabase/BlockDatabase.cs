@@ -24,24 +24,48 @@ public class BlockDatabase : ScriptableObject
 
     public List<Block> GetCompatibleBlocks(Block.BlockCategory blockCategory, SocketType requiredSocketType, IEnumerable<Block> activePath)
     {
-        
-        HashSet<string> usedPrefabNames = new HashSet<string>(activePath.Select(b => b.name.Replace("(Clone)", "").Trim()));
+        HashSet<string> usedPrefabNames = new HashSet<string>(
+            activePath.Select(b => b.name.Replace("(Clone)", "").Trim())
+        );
 
-        return allBlocks.Where(block => 
+        bool isUniqueCategory = blockCategory == Block.BlockCategory.Objective || 
+                                blockCategory == Block.BlockCategory.KeyRoom;
+
+        List<Block> unusedBlocks = new List<Block>();
+        List<Block> usedBlocks = new List<Block>();
+
+        foreach (Block block in allBlocks)
         {
-            bool isCompatible = block.blockCategory == blockCategory && 
+            bool isCompatible = block.blockCategory == blockCategory &&
                                 block.availableSockets.Any(socket => socket.socketType == requiredSocketType);
-        
-            bool isUniqueCategory = blockCategory == Block.BlockCategory.Objective || 
-                                    blockCategory == Block.BlockCategory.KeyRoom;
 
-            if (isUniqueCategory && usedPrefabNames.Contains(block.name))
+            if (!isCompatible) continue;
+
+            bool isUsed = usedPrefabNames.Contains(block.name);
+
+            if (isUsed)
             {
-                return false;
+                if (!isUniqueCategory) usedBlocks.Add(block);
             }
+            else
+            {
+                unusedBlocks.Add(block);
+            }
+        }
 
-            return isCompatible;
-        
-        }).ToList();
+        Shuffle(unusedBlocks);
+        Shuffle(usedBlocks);
+
+        unusedBlocks.AddRange(usedBlocks);
+        return unusedBlocks;
+    }
+    
+    private void Shuffle<T>(List<T> list)
+    {
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int rnd = Random.Range(0, i + 1);
+            (list[i], list[rnd]) = (list[rnd], list[i]);
+        }
     }
 }
