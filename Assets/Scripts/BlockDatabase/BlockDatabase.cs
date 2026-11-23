@@ -7,19 +7,8 @@ public class BlockDatabase : ScriptableObject
 {
     [Tooltip("Drag all your room prefabs (Entry, Corridor, Objective, Exit) here")]
     public List<Block> allBlocks = new List<Block>();
+    
 
-    private readonly Dictionary<char, Block.BlockCategory> charToCategory = new Dictionary<char, Block.BlockCategory>
-    {
-        { 'S', Block.BlockCategory.Start },
-        { 'C', Block.BlockCategory.Connector },
-        { 'O', Block.BlockCategory.Objective },
-        { 'E', Block.BlockCategory.Exit },
-        { 'K', Block.BlockCategory.KeyRoom }
-    };
-
-    /// <summary>
-    /// Gets a random block based solely on its category. (Used for spawning the very first room)
-    /// </summary>
     public Block GetRandomBlock(Block.BlockCategory category)
     {
         List<Block> validBlocks = allBlocks.Where(b => b.blockCategory == category).ToList();
@@ -33,24 +22,18 @@ public class BlockDatabase : ScriptableObject
         return validBlocks[Random.Range(0, validBlocks.Count)];
     }
 
-    public List<Block> GetCompatibleBlocks(char charType, SocketType requiredSocketType, IEnumerable<Block> activePath)
+    public List<Block> GetCompatibleBlocks(Block.BlockCategory blockCategory, SocketType requiredSocketType, IEnumerable<Block> activePath)
     {
-        if (!charToCategory.TryGetValue(charType, out Block.BlockCategory targetCategory))
-        {
-            Debug.LogError($"[BlockDatabase] Unrecognized layout character: {charType}");
-            return new List<Block>();
-        }
         
-
         HashSet<string> usedPrefabNames = new HashSet<string>(activePath.Select(b => b.name.Replace("(Clone)", "").Trim()));
 
         return allBlocks.Where(block => 
         {
-            bool isCompatible = block.blockCategory == targetCategory && 
+            bool isCompatible = block.blockCategory == blockCategory && 
                                 block.availableSockets.Any(socket => socket.socketType == requiredSocketType);
         
-            bool isUniqueCategory = targetCategory == Block.BlockCategory.Objective || 
-                                    targetCategory == Block.BlockCategory.KeyRoom;
+            bool isUniqueCategory = blockCategory == Block.BlockCategory.Objective || 
+                                    blockCategory == Block.BlockCategory.KeyRoom;
 
             if (isUniqueCategory && usedPrefabNames.Contains(block.name))
             {

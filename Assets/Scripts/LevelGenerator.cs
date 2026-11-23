@@ -8,20 +8,17 @@ public class LevelGenerator : MonoBehaviour
     [Header("Dependencies")]
     [SerializeField] private LevelBuilder builder;
     [SerializeField] private GrammarEngine grammarEngine;
-    [SerializeField] private BlockDatabase blockDatabase; 
-    
+    [SerializeField] private BlockDatabase blockDatabase;
+
     [Header("Branch Settings")]
     [Range(0f, 1f)]
     [SerializeField] private float branchSpawnChance = 0.65f;
-    
-    private string targetLayout = "";
 
+    private List<Block.BlockCategory> targetLayout = new List<Block.BlockCategory>();
     private IOverlapChecker overlapChecker;
-
-    private Stack<Block> activePath = new Stack<Block>();
-
+    private readonly Stack<Block> activePath = new Stack<Block>();
     private bool isGenerating = false;
-    
+
     private void Awake()
     {
         overlapChecker = GetComponent<IOverlapChecker>();
@@ -29,15 +26,10 @@ public class LevelGenerator : MonoBehaviour
 
     private async void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (!isGenerating && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            foreach (Transform child in builder.levelRoot)
-            {
-                Destroy(child.gameObject);
-            }
-
+            builder.ClearLevel();
             activePath.Clear();
-
             await StartGenerationAsync();
         }
     }
@@ -45,44 +37,45 @@ public class LevelGenerator : MonoBehaviour
     public async Task StartGenerationAsync()
     {
         isGenerating = true;
-        targetLayout = grammarEngine.GenerateLayoutString();
-        Block startPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.Start);
+        targetLayout = grammarEngine.GenerateLayout();
+
+        Block startPrefab = blockDatabase.GetRandomBlock(targetLayout[0]);
         Block startBlock = builder.PlaceAndAlignBlock(startPrefab, null);
         activePath.Push(startBlock);
-        
+
         bool success = await GenerateNextBlockAsync(1);
 
-        if (success) 
+        if (success)
         {
             await GenerateSecondaryBranchesAsync();
             Debug.Log("Generation Complete!");
-            builder.CompleteGeneration(); 
+            builder.CompleteGeneration();
         }
-        else 
+        else
         {
             Debug.LogError("Failed to generate layout.");
         }
 
         isGenerating = false;
     }
-    
+
     private async Task<bool> GenerateNextBlockAsync(int layoutIndex)
     {
-        if (layoutIndex >= targetLayout.Length) return true;
-        
-        await Task.Yield(); 
+        if (layoutIndex >= targetLayout.Count) return true;
+
+        await Task.Yield();
 
         Block currentBlock = activePath.Peek();
-        char nextBlockType = targetLayout[layoutIndex];
+        Block.BlockCategory nextCategory = targetLayout[layoutIndex];
 
         List<Socket> openSockets = currentBlock.GetOpenSockets();
-        ShuffleList(openSockets); 
+        ShuffleList(openSockets);
 
         foreach (Socket currentSocket in openSockets)
         {
-            List<Block> potentialBlocks = blockDatabase.GetCompatibleBlocks(nextBlockType, currentSocket.socketType, activePath);
+            List<Block> potentialBlocks = blockDatabase.GetCompatibleBlocks(nextCategory, currentSocket.socketType, activePath);
             ShuffleList(potentialBlocks);
-            
+
             foreach (Block potentialPrefab in potentialBlocks)
             {
                 Block spawnedBlock = builder.PlaceAndAlignBlock(potentialPrefab, currentSocket);
@@ -90,25 +83,22 @@ public class LevelGenerator : MonoBehaviour
                 if (!overlapChecker.CheckOverlap(spawnedBlock))
                 {
                     activePath.Push(spawnedBlock);
+                    await Task.Delay(250);
 
-                    // Await the recursive call
                     if (await GenerateNextBlockAsync(layoutIndex + 1))
                     {
-                        return true; 
+                        return true;
                     }
 
                     activePath.Pop();
                 }
 
-                currentSocket.isConnected = false;
-                Destroy(spawnedBlock.gameObject);
-                
-                //Delay to see visual rollback in action.
-                await Task.Delay(500); 
+                builder.RemoveBlock(spawnedBlock, currentSocket);
+                await Task.Delay(500);
             }
         }
 
-        return false; 
+        return false;
     }
 
     private async Task GenerateSecondaryBranchesAsync()
@@ -123,7 +113,7 @@ public class LevelGenerator : MonoBehaviour
             foreach (Socket socket in openSockets)
             {
                 if (Random.value > branchSpawnChance) continue;
-                
+
                 Block deadEndPrefab = blockDatabase.GetRandomBlock(Block.BlockCategory.SecondaryBranch);
                 if (deadEndPrefab == null) continue;
 
@@ -132,26 +122,22 @@ public class LevelGenerator : MonoBehaviour
 
                 if (overlapChecker.CheckOverlap(spawnedBlock))
                 {
-                    socket.isConnected = false;
-                    Destroy(spawnedBlock.gameObject);
+                    builder.RemoveBlock(spawnedBlock, socket);
                 }
                 else
                 {
-                    await Task.Delay(500);
+                    await Task.Delay(250);
                 }
             }
         }
     }
-    
+
     private void ShuffleList<T>(List<T> list)
     {
         for (int i = list.Count - 1; i > 0; i--)
         {
             int rnd = Random.Range(0, i + 1);
-            T temp = list[i];
-            list[i] = list[rnd];
-            list[rnd] = temp;
+            (list[i], list[rnd]) = (list[rnd], list[i]);
         }
     }
-    
 }

@@ -91,8 +91,9 @@ public class LevelBuilder : MonoBehaviour
     
     public void ClearLevel()
     {
-        foreach (Transform child in levelRoot)
+        for (int i = levelRoot.childCount - 1; i >= 0; i--)
         {
+            Transform child = levelRoot.GetChild(i);
             child.gameObject.SetActive(false);
             child.SetParent(null);
             Destroy(child.gameObject);

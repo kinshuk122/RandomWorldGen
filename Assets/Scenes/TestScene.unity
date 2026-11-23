@@ -210,8 +210,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e12c3e0198fe814ebba4505d64fb448, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GrammarEngine
-  connectorRange: {x: 2, y: 5}
-  selectedArchetype: 1
+  missionProfile: {fileID: 11400000, guid: 6b3a1aadf40fcd34da4c72135f74987d, type: 2}
+  overrideMissionIndex: -1
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,70 +1,48 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 public class GrammarEngine : MonoBehaviour
 {
-    public enum PacingArchetype
+    public event Action<string, int, string> OnGrammarGenerated;
+
+    [Header("Configuration Asset")]
+    [SerializeField] private MissionProfileSO missionProfile;
+
+    [Header("Testing Override")]
+    [Tooltip("Set to -1 for Random, or 0, 1, 2... to force a specific Mission Type from the Profile list.")]
+    [SerializeField] private int overrideMissionIndex = -1;
+
+    public List<Block.BlockCategory> GenerateLayout()
     {
-        Random,
-        Balanced,   // C O C (Objective in the middle)
-        Gauntlet,   // C C O C (Objective at the end, long gauntlet)
-        EscapeRun   // C O C C (Objective at the Start, long escape)
-    }
-
-    public event Action<PacingArchetype, int, string> OnGrammarGenerated;
-    
-    [Header("Length Settings")]
-    [SerializeField] private Vector2Int connectorRange = new Vector2Int(2, 4);
-
-    [Header("Pacing Setting")]
-    [SerializeField] private PacingArchetype selectedArchetype = PacingArchetype.Random;
-    
-    private static readonly Dictionary<PacingArchetype, Func<int, int>> ArchetypeRules = new()
-    {
-        { PacingArchetype.Balanced, total => total / 2 },
-        { PacingArchetype.Gauntlet, total => total - 1 },
-        { PacingArchetype.EscapeRun, total => 1 }
-    };
-
-    public string GenerateLayoutString()
-    {
-        int totalConnectors = Random.Range(connectorRange.x, connectorRange.y + 1);
-        totalConnectors = Mathf.Max(2, totalConnectors);
-
-        PacingArchetype activeArchetype = selectedArchetype;
-        if (activeArchetype == PacingArchetype.Random)
+        if (missionProfile == null || missionProfile.missionTypes.Count == 0)
         {
-            activeArchetype = (PacingArchetype)Random.Range(1, 4);
+            Debug.LogError("[GrammarEngine] Missing MissionProfileSO or no Mission Types defined!");
+            return new List<Block.BlockCategory>
+            {
+                Block.BlockCategory.Start,
+                Block.BlockCategory.Connector,
+                Block.BlockCategory.Objective,
+                Block.BlockCategory.Connector,
+                Block.BlockCategory.Exit
+            };
         }
 
-        List<char> body = new List<char>();
-        for (int i = 0; i < totalConnectors; i++)
-        {
-            body.Add('C');
-        }
+        int index = (overrideMissionIndex >= 0 && overrideMissionIndex < missionProfile.missionTypes.Count)
+            ? overrideMissionIndex
+            : Random.Range(0, missionProfile.missionTypes.Count);
 
-        int objectiveIndex = totalConnectors / 2;
+        MissionProfileSO.MissionType selectedMission = missionProfile.missionTypes[index];
 
-        switch (activeArchetype)
-        {
-            case PacingArchetype.Balanced:
-                objectiveIndex = totalConnectors / 2;
-                break;
-            case PacingArchetype.Gauntlet:
-                objectiveIndex = totalConnectors - 1;
-                break;
-            case PacingArchetype.EscapeRun:
-                objectiveIndex = 1;
-                break;
-        }
+        List<Block.BlockCategory> layout = selectedMission.BuildLayout();
 
-        body.Insert(objectiveIndex, 'O');
+        int connectorCount = layout.Count(c => c == Block.BlockCategory.Connector);
+        string readableLayout = string.Join(" -> ", layout.Select(c => c.ToString()[0])); 
 
-        string layout = "S" + new string(body.ToArray()) + "E";
-        
-        OnGrammarGenerated?.Invoke(activeArchetype, totalConnectors, layout);
+        OnGrammarGenerated?.Invoke(selectedMission.missionName, connectorCount, readableLayout);
+
         return layout;
     }
 }

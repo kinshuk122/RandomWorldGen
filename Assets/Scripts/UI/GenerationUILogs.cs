@@ -2,7 +2,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 
-public class GenerationUILogs : MonoBehaviour
+public class GenerationUIPresenter : MonoBehaviour
 {
     [Header("Observed Systems")]
     [SerializeField] private GrammarEngine grammarEngine;
@@ -38,10 +38,10 @@ public class GenerationUILogs : MonoBehaviour
         }
     }
 
-    private void HandleGrammarGenerated(GrammarEngine.PacingArchetype archetype, int connectors, string layout)
+    private void HandleGrammarGenerated(string missionName, int connectors, string layout)
     {
         if (grammarDebugText == null) return;
-        grammarDebugText.text = $"Archetype: {archetype}\nConnectors: {connectors}\nString: {layout}";
+        grammarDebugText.text = $"Mission: {missionName}\nConnectors: {connectors}\nLayout: {layout}";
     }
 
     private void HandleBlockChanged(Block _) => RefreshBlockStats();
@@ -57,6 +57,6 @@ public class GenerationUILogs : MonoBehaviour
             .Select(g => $"- {g.Key}: {g.Count()}");
 
         blockStatsText.text = $"Total Blocks: {spawnedBlocks.Length}\n" +
-                              $"\n{string.Join("\n", categoryCounts)}";
+                              $"By Category:\n{string.Join("\n", categoryCounts)}";
     }
 }
